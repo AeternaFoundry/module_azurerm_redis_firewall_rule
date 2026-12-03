@@ -19,6 +19,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.redis_firewall_rules : (
+        can(regex("^\\w+$", v.name))
+      )
+    ])
+    error_message = "[from validate.FirewallRuleName: must match ^\\w+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_firewall_rules : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -40,6 +48,29 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_firewall_rules : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_firewall_rules : (
+        (length(v.start_ip) > 0)
+      )
+    ])
+    error_message = "all of: must not be empty (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.redis_firewall_rules : (
+        (length(v.end_ip) > 0)
+      )
+    ])
+    error_message = "all of: must not be empty (1 further check(s) enforced by the provider, not mirrored here)"
+  }
 }
 
